@@ -9,6 +9,7 @@ class ConnectionState(Enum):
     DISCONNECTED = "disconnected"
     CONNECTED = "connected"
     FAILED = "failed"
+    CANCELLING = "cancelling"
 
 class DeviceConnection(QFrame):
     connected = Signal(str, dict)
@@ -159,34 +160,33 @@ class DeviceConnection(QFrame):
 
     def connect_device(self):
         from ui.dialogs.boot_dialog import BootDialog
-       
+
         port = self.com_box.currentData()
+
         if not port:
             self.set_state(ConnectionState.FAILED)
             self.log_requested.emit("no_port", "ERROR", {})
-        
+
             QTimer.singleShot(
                 3000,
-                lambda: (
-                    self.set_state(ConnectionState.DISCONNECTED)
-                    if self.state is ConnectionState.FAILED
-                    else None
-                )
+                lambda: self.set_state(ConnectionState.DISCONNECTED)
+                if self.state is ConnectionState.FAILED else None
             )
             return
 
-        self.log_requested.emit(
-            "connecting",
-            "INFO",
-            {"port": port}
-        )
+        self.log_requested.emit("connecting", "INFO", {"port": port})
 
         self.boot_dialog = BootDialog(
             self.window(),
             port,
             lambda info: self.device_connected(port, info),
-            on_log=lambda key, level, data: self.log_requested.emit(
-                key, level, data
+            on_log=self.log_requested.emit
+        )
+
+        self.boot_dialog.cancelling.connect(
+            lambda cancelling: self.set_state(
+                ConnectionState.CANCELLING if cancelling
+                else ConnectionState.DISCONNECTED
             )
         )
 
@@ -206,6 +206,7 @@ class DeviceConnection(QFrame):
     
         self.com_box.setEnabled(not connected)
         self.refresh_button.setEnabled(not connected)
+        self.connect_button.setEnabled(state is not ConnectionState.CANCELLING)
         
         self.status_text.setText(
             texts["status"][state.value]

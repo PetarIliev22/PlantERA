@@ -1,4 +1,3 @@
-
 {
   "levels": {
     "INFO": {
@@ -26,6 +25,8 @@
     "connection_failed": "Connection failed on {port}",
     "no_port": "Connection failed: No COM port selected",
     "retry_connection": "Retrying connection to {port}...",
+    "connection_cancelling": "Cancelling connection to {port}...",
+    "connection_cancelled": "Connection to {port} cancelled",
     "disconnected": "Device disconnected",
     "chip_detected": "Detected chip: {chip}",
     "device_info_loaded": "Device information loaded"

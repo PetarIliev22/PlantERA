@@ -83,12 +83,17 @@ QPushButton#connectButton {
     color: #FFFFFF;
     border: none;
     border-radius: 9px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
 }
 
 QPushButton#connectButton:hover {
     background-color: #0878E8;
+}
+
+QPushButton#connectButton:disabled {
+    background-color: #D9E1EA;
+    color: #738199;
 }
 
 QLabel#statusDot,
@@ -112,4 +117,9 @@ QLabel#statusText[status="connected"] {
 QLabel#statusDot[status="failed"],
 QLabel#statusText[status="failed"] {
     color: #E5484D;
+}
+
+QLabel#statusDot[status="cancelling"],
+QLabel#statusText[status="cancelling"] {
+    color: #F59E0B;
 }

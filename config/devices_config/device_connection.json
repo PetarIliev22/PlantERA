@@ -2,11 +2,13 @@
   "status": {
     "disconnected": "Disconnected",
     "connected": "Connected",
-    "failed": "No device connected. Please connect a device."
+    "failed": "No device connected. Please connect a device.",
+    "cancelling": "Cancelling..."
   },
   "button": {
     "disconnected": "Connect",
     "connected": "Disconnect",
-    "failed": "Connect"
+    "failed": "Connect",
+    "cancelling": "Cancelling..."
   }
 }

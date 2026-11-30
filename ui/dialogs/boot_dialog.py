@@ -12,6 +12,7 @@ class BootState(Enum):
     FAILED = "failed"
 
 class BootDialog(QFrame):
+    cancelling = Signal(bool)
     def __init__(self, parent, port, on_connected, on_log=None):
         super().__init__(parent)
 
@@ -139,11 +140,7 @@ class BootDialog(QFrame):
         self.set_state(BootState.FAILED)
         
         if self.on_log:
-            self.on_log(
-                "connection_failed",
-                "ERROR",
-                {"port": self.port}
-            )
+            self.on_log("connection_failed", "ERROR", {"port": self.port})
 
     def try_again(self):
         if not self.service.start(self.port):
@@ -152,11 +149,7 @@ class BootDialog(QFrame):
         self.set_state(BootState.WAITING)
         
         if self.on_log:
-            self.on_log(
-                "retry_connection",
-                "INFO",
-                {"port": self.port}
-            )
+            self.on_log("retry_connection", "INFO", {"port": self.port})
 
     def cancel(self):
         if self.cancelled:
@@ -164,7 +157,14 @@ class BootDialog(QFrame):
         
         self.cancelled = True
         self.button.setEnabled(False)
+        
+        self.cancelling.emit(True)
+        self.hide()                            
+        
         self.service.stop()
+        
+        if self.on_log:
+            self.on_log("connection_cancelling","WARNING",{"port": self.port})
         
         if self.service.is_running:
             self.cancel_timer.start()
@@ -176,6 +176,11 @@ class BootDialog(QFrame):
             return
 
         self.cancel_timer.stop()
+        self.cancelling.emit(False)
+        
+        if self.on_log:
+            self.on_log("connection_cancelled", "WARNING", {"port": self.port})
+            
         self.deleteLater()
     
     def set_button_action(self, action):
