@@ -4,6 +4,7 @@ from importlib import import_module
 class WindowRealtime:
     async def start_realtime(self):
         from services.supabase.supabase_auth import get_active_session
+        from services.supabase.supabase_client import set_token_refresh_callback
 
         user = self.current_user
 
@@ -32,6 +33,18 @@ class WindowRealtime:
                 await self.stop_realtime()
                 return
 
+            loop = asyncio.get_running_loop()
+            realtime = self.realtime
+
+            def on_token_refreshed(access_token):
+                loop.call_soon_threadsafe(
+                    self.schedule_token_update,
+                    realtime,
+                    access_token
+                )
+
+            set_token_refresh_callback(on_token_refreshed)
+
             await self.realtime.subscribe(
                 name="user_status",
                 table="profiles",
@@ -44,7 +57,28 @@ class WindowRealtime:
             print(f"Realtime connection failed: {error}")
             await self.stop_realtime()
 
+    def schedule_token_update(self, realtime, access_token):
+        if self.realtime is realtime:
+            asyncio.create_task(
+                self.update_realtime_token(realtime, access_token)
+            )
+
+    async def update_realtime_token(self, realtime, access_token):
+        if self.realtime is not realtime:
+            return
+
+        try:
+            await realtime.update_token(access_token)
+            print("[REALTIME] Token update completed")
+
+        except Exception as error:
+            print(f"Realtime token update failed: {error}")
+
     async def stop_realtime(self):
+        from services.supabase.supabase_client import set_token_refresh_callback
+
+        set_token_refresh_callback(None)
+
         realtime = self.realtime
         self.realtime = None
 
