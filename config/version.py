@@ -1,6 +1,6 @@
 
 APP_NAME = "PlantERA"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 
 GITHUB_OWNER = "PetarIliev22"
 GITHUB_REPO = "PlantERA"
