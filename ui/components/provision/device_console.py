@@ -54,9 +54,19 @@ class DeviceConsole(QFrame):
         self.console.setObjectName("consoleOutput")
         self.console.setReadOnly(True)
         self.console.setMaximumBlockCount(1000)
+
         self.console.setLineWrapMode(
-            QPlainTextEdit.LineWrapMode.NoWrap
+            QPlainTextEdit.LineWrapMode.WidgetWidth
         )
+
+        self.console.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+
+        self.console.verticalScrollBar().setObjectName(
+            "consoleVerticalScrollBar"
+        )
+        
         self.clear_button.clicked.connect(
             self.console.clear
         )
