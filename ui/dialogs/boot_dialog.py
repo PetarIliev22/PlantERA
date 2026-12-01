@@ -169,7 +169,7 @@ class BootDialog(QFrame):
         if self.service.is_running:
             self.cancel_timer.start()
         else:
-            self.deleteLater()
+            self.finish_cancel()
 
     def finish_cancel(self):
         if self.service.is_running:

@@ -19,7 +19,7 @@ class PageManager(QStackedWidget):
             if role in item["roles"]
         }
         
-        if sidebarItems:
+        if self.page_configs:
             self.change_page(next(iter(self.page_configs)))
 
     def get_or_create_page(self, name):

@@ -3,7 +3,6 @@ QScrollArea#provisionScroll {
     border: none;
 }
 
-QWidget#provisionViewport,
 QWidget#provisionContainer {
     background: transparent;
 }
