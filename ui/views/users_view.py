@@ -11,11 +11,9 @@ class UsersView(QFrame):
 
         self.setObjectName("usersView")
         self.create_ui()
+        self.connect_signals()
 
-        self.users_table.block_requested.connect(self.handle_block)
-        self.users_table.delete_requested.connect(self.handle_delete)
-
-        asyncio.get_running_loop().create_task(self.load_users())
+        asyncio.create_task(self.load_users())
 
     def create_ui(self):
         layout = QVBoxLayout(self)
@@ -28,16 +26,23 @@ class UsersView(QFrame):
         layout.addLayout(self.users_summary)
         layout.addWidget(self.users_table, 1)
 
+    def connect_signals(self):
+        self.users_table.block_requested.connect(self.handle_block)
+        self.users_table.delete_requested.connect(self.handle_delete)
+
     async def load_users(self):
         from services.supabase.supabase_queries import get_users
 
         try:
             users = await get_users()
-            self.users_summary.set_users(users)
+
+            self.users_summary.update_summary(users)
             self.users_table.set_users(users)
 
         except Exception as error:
-            QMessageBox.warning(self, "Users", f"Failed to load users:\n{error}")
+            QMessageBox.warning(
+                self, "Users", f"Failed to load users:\n{error}"
+            )
 
     @asyncSlot(dict)
     async def handle_block(self, user):
@@ -46,22 +51,29 @@ class UsersView(QFrame):
         blocked = not user["is_blocked"]
         action = "Block" if blocked else "Unblock"
 
-        await self.execute_action(action, user, manage_user, user["id"], user["role"], blocked)
+        await self.execute_action(
+            action, user, manage_user,
+            user["id"], user["role"], blocked
+        )
 
     @asyncSlot(dict)
     async def handle_delete(self, user):
         from services.supabase.supabase_queries import delete_user
-        await self.execute_action("Delete", user, delete_user, user["id"])
+
+        await self.execute_action(
+            "Delete", user, delete_user, user["id"]
+        )
 
     async def execute_action(self, action, user, operation, *args):
-        if not await self.confirm_action(action, user):
+        if not self.users_table.isEnabled():
             return
 
         self.users_table.setEnabled(False)
 
         try:
-            await operation(*args)
-            await self.load_users()
+            if await self.confirm_action(action, user):
+                await operation(*args)
+                await self.load_users()
 
         except Exception as error:
             QMessageBox.warning(self, action, str(error))

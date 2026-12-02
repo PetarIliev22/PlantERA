@@ -41,6 +41,7 @@ class ProvisionView(QFrame):
         
         self.scroll = QScrollArea(self)
         self.scroll.setObjectName("provisionScroll")
+        self.scroll.verticalScrollBar().setObjectName("provisionScrollBar")
 
         self.scroll.setWidgetResizable(True)
         self.scroll.setFrameShape(QFrame.Shape.NoFrame)

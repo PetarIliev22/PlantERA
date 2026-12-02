@@ -1,12 +1,13 @@
 from ui.common.PySide6_Qt import *
 from PySide6.QtWidgets import QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView
-from utils.avatar import set_avatar
+from ui.components.users_components.users_table_cells import create_user_cell, create_role_cell, create_actions_cell
 from utils.shadow import apply_shadow
 from utils.svg_icons import svg_icon
 
 class UsersTable(QFrame):
     block_requested = Signal(dict)
     delete_requested = Signal(dict)
+    role_requested = Signal(dict, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -20,9 +21,13 @@ class UsersTable(QFrame):
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
 
-        title_layout = QHBoxLayout()
-        title_layout.setSpacing(8)
-        title_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        layout.addLayout(self.create_header())
+        layout.addWidget(self.create_table(), 1)
+
+    def create_header(self):
+        layout = QHBoxLayout()
+        layout.setSpacing(8)
+        layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         icon = QLabel()
         icon.setFixedSize(24, 24)
@@ -31,12 +36,16 @@ class UsersTable(QFrame):
         title = QLabel("All Users")
         title.setObjectName("usersTableTitle")
 
-        title_layout.addWidget(icon, 0, Qt.AlignmentFlag.AlignVCenter)
-        title_layout.addWidget(title, 0, Qt.AlignmentFlag.AlignVCenter)
-        
+        layout.addWidget(icon, 0, Qt.AlignmentFlag.AlignVCenter)
+        layout.addWidget(title, 0, Qt.AlignmentFlag.AlignVCenter)
+
+        return layout
+
+    def create_table(self):
         self.table = QTableWidget(0, 5)
         self.table.setObjectName("usersTable")
         self.table.setHorizontalHeaderLabels(["User", "Email", "Role", "Status", "Actions"])
+
         self.table.setShowGrid(False)
         self.table.setAlternatingRowColors(True)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -61,80 +70,22 @@ class UsersTable(QFrame):
                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
             )
 
-        layout.addLayout(title_layout)
-        layout.addWidget(self.table, 1)
+        return self.table
 
     def set_users(self, users):
         self.table.setRowCount(len(users))
+        current_user_id = str(self.window().current_user.id)
 
         for row, user in enumerate(users):
             blocked = user["is_blocked"]
+            is_self = current_user_id == str(user["id"])
 
-            self.table.setCellWidget(row, 0, self.create_user_cell(user))
-            self.table.setItem(row, 1, QTableWidgetItem(user["email"]))
-
-            role = QTableWidgetItem(user["role"].capitalize())
             status = QTableWidgetItem("Blocked" if blocked else "Active")
             status.setForeground(QColor("#DC2626" if blocked else "#16A34A"))
+            status.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
 
-            for column, item in ((2, role), (3, status)):
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                self.table.setItem(row, column, item)
-
-            self.table.setCellWidget(row, 4, self.create_actions_cell(user))
-
-    def create_user_cell(self, user):
-        container = QWidget()
-        layout = QHBoxLayout(container)
-        layout.setContentsMargins(10, 0, 10, 0)
-        layout.setSpacing(10)
-
-        avatar = QLabel()
-        avatar.setObjectName("usersTableAvatar")
-        avatar.setFixedSize(40, 40)
-        avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        set_avatar(avatar, user, user.get("avatar"), QSize(36, 36))
-
-        name = QLabel(f"{user['first_name']} {user['last_name']}".strip())
-        name.setObjectName("usersTableName")
-        name.setTextFormat(Qt.TextFormat.PlainText)
-
-        layout.addWidget(avatar)
-        layout.addWidget(name, 1)
-
-        return container
-
-    def create_actions_cell(self, user):
-        container = QWidget()
-        layout = QHBoxLayout(container)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(8)
-        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        blocked = user["is_blocked"]
-        is_self = str(self.window().current_user.id) == str(user["id"])
-
-        actions = (
-            (
-                "unlock.svg" if blocked else "lock.svg",
-                "#16A34A" if blocked else "#D97706",
-                "Unblock user" if blocked else "Block user",
-                self.block_requested
-            ),
-            ("trash.svg", "#DC2626", "Delete user", self.delete_requested)
-        )
-
-        for icon, color, tooltip, signal in actions:
-            button = QPushButton()
-            button.setObjectName("usersActionButton")
-            button.setFixedSize(34, 34)
-            button.setIcon(svg_icon(icon, color, 18))
-            button.setIconSize(QSize(18, 18))
-            button.setToolTip(tooltip)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.setEnabled(not is_self)
-            button.clicked.connect(lambda checked=False, s=signal: s.emit(user))
-
-            layout.addWidget(button)
-
-        return container
+            self.table.setCellWidget(row, 0, create_user_cell(user))
+            self.table.setItem(row, 1, QTableWidgetItem(user["email"]))
+            self.table.setCellWidget(row, 2, create_role_cell(user, is_self, self.role_requested))
+            self.table.setItem(row, 3, status)
+            self.table.setCellWidget(row, 4, create_actions_cell(user, is_self, self.block_requested, self.delete_requested))

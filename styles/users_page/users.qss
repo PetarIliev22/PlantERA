@@ -76,6 +76,7 @@ QTableWidget#usersTable::item {
     border-bottom: 1px solid #E2E8F0;
 }
 
+/* Action Buttons */
 QPushButton#usersActionButton {
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
@@ -94,4 +95,54 @@ QPushButton#usersActionButton:pressed {
 QPushButton#usersActionButton:disabled {
     background-color: #F1F5F9;
     border-color: #E2E8F0;
+}
+
+/* Role Combo Box */
+QComboBox#usersRoleCombo {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #DCE4EF;
+    border-radius: 6px;
+    margin: 10px 6px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+QComboBox#usersRoleCombo:hover {
+    border-color: #A9CFF8;
+}
+
+QComboBox#usersRoleCombo:on {
+    border-color: #1687F8;
+}
+
+QComboBox#usersRoleCombo:disabled {
+    background-color: #F1F5F9;
+    color: #94A3B8;
+    border-color: #E2E8F0;
+}
+
+QComboBox#usersRoleCombo::drop-down {
+    width: 26px;
+    border: none;
+    background: transparent;
+}
+
+QComboBox#usersRoleCombo::down-arrow {
+    image: none;
+}
+
+QComboBox#usersRoleCombo QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #DCE4EF;
+    padding: 4px;
+    outline: none;
+    selection-background-color: #E8F0FC;
+    selection-color: #1687F8;
+}
+
+QComboBox#usersRoleCombo QAbstractItemView::item {
+    min-height: 28px;
+    padding: 4px 8px;
 }

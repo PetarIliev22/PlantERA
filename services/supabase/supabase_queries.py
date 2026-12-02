@@ -49,6 +49,7 @@ def _fetch_users():
 
     return [_decode_avatar(user) for user in response.data]
 
+# Manage user (block/unblock)
 def _manage_user(user_id, role, is_blocked):
     get_supabase_client().rpc("manage_user", {
         "p_user_id": str(user_id),
@@ -56,6 +57,7 @@ def _manage_user(user_id, role, is_blocked):
         "p_is_blocked": is_blocked
     }).execute()
 
+# Delete user
 def _delete_user(user_id):
     get_supabase_client().rpc("delete_user", {
         "p_user_id": str(user_id)
