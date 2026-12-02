@@ -27,16 +27,17 @@ class RealtimeService:
 
         await self.update_token(access_token)
 
-    async def subscribe(self, name, table, callback, event="*", row_filter=None):
+    async def subscribe(self, name, subscriptions, callback):
         channel = self.client.channel(name)
 
-        channel.on_postgres_changes(
-            event,
-            schema="public",
-            table=table,
-            filter=row_filter,
-            callback=callback
-        )
+        for table, event, row_filter in subscriptions:
+            channel.on_postgres_changes(
+                event,
+                schema="public",
+                table=table,
+                filter=row_filter,
+                callback=callback
+            )
 
         await channel.subscribe()
         return channel

@@ -72,7 +72,7 @@ class UsersTable(QFrame):
 
         return self.table
 
-    def set_users(self, users):
+    def set_users(self, users, roles):
         self.table.setRowCount(len(users))
         current_user_id = str(self.window().current_user.id)
 
@@ -86,6 +86,6 @@ class UsersTable(QFrame):
 
             self.table.setCellWidget(row, 0, create_user_cell(user))
             self.table.setItem(row, 1, QTableWidgetItem(user["email"]))
-            self.table.setCellWidget(row, 2, create_role_cell(user, is_self, self.role_requested))
+            self.table.setCellWidget(row, 2, create_role_cell(user, roles, is_self, self.role_requested))
             self.table.setItem(row, 3, status)
             self.table.setCellWidget(row, 4, create_actions_cell(user, is_self, self.block_requested, self.delete_requested))

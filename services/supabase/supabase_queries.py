@@ -39,15 +39,17 @@ def _update_user_avatar(user_id, image_data):
 
 # Users management
 def _fetch_users():
-    response = (
+    data = (
         get_supabase_client()
-        .table("profiles")
-        .select("id, first_name, last_name, email, role, avatar, is_blocked")
-        .order("created_at")
+        .rpc("get_users_data")
         .execute()
+        .data
     )
 
-    return [_decode_avatar(user) for user in response.data]
+    return {
+        "users": [_decode_avatar(user) for user in data["users"]],
+        "roles": data["roles"]
+    }
 
 # Manage user (block/unblock)
 def _manage_user(user_id, role, is_blocked):

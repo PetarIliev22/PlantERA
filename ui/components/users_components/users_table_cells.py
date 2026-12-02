@@ -23,12 +23,11 @@ def create_user_cell(user):
 
     return container
 
-def create_role_cell(user, is_self, role_requested):
+def create_role_cell(user, roles, is_self, role_requested):
     combo = QComboBox()
     combo.setObjectName("usersRoleCombo")
 
-    # TODO: Load available roles from Supabase
-    for role in ("administrator", "operator", "user"):
+    for role in roles:
         combo.addItem(role.capitalize(), role)
 
     combo.setCurrentIndex(combo.findData(user["role"]))

@@ -35,10 +35,11 @@ class UsersView(QFrame):
         from services.supabase.supabase_queries import get_users
 
         try:
-            users = await get_users()
+            data = await get_users()
+            users = data["users"]
 
             self.users_summary.update_summary(users)
-            self.users_table.set_users(users)
+            self.users_table.set_users(users, data["roles"])
 
         except Exception as error:
             QMessageBox.warning(
@@ -75,7 +76,7 @@ class UsersView(QFrame):
         from services.supabase.supabase_queries import delete_user
 
         await self.execute_action(
-            "Delete", user, delete_user, user["id"]
+            UserAction.DELETE, user, delete_user,user["id"]
         )
 
     async def execute_action(self, action, user, operation, *args, new_role=None):

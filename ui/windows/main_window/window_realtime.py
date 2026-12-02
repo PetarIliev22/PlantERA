@@ -18,44 +18,54 @@ class WindowRealtime:
                 return
 
             module = await asyncio.to_thread(
-                import_module,
-                "services.supabase.supabase_realtime"
+                import_module, "services.supabase.supabase_realtime"
             )
 
             if self.current_user is not user:
                 return
 
-            self.realtime = module.RealtimeService()
-
-            await self.realtime.connect(session.access_token)
+            realtime = self.realtime = module.RealtimeService()
+            await realtime.connect(session.access_token)
 
             if self.current_user is not user:
                 await self.stop_realtime()
                 return
 
             loop = asyncio.get_running_loop()
-            realtime = self.realtime
 
-            def on_token_refreshed(access_token):
-                loop.call_soon_threadsafe(
-                    self.schedule_token_update,
-                    realtime,
-                    access_token
+            set_token_refresh_callback(
+                lambda token: loop.call_soon_threadsafe(
+                    self.schedule_token_update, realtime, token
                 )
+            )
 
-            set_token_refresh_callback(on_token_refreshed)
-
-            await self.realtime.subscribe(
-                name="user_status",
-                table="profiles",
-                event="UPDATE",
-                row_filter=f"id=eq.{user.id}",
-                callback=self.on_user_status_changed
+            await realtime.subscribe(
+                name="user_changes",
+                subscriptions=(
+                    ("profiles", "UPDATE", f"id=eq.{user.id}"),
+                    ("roles", "*", None)
+                ),
+                callback=self.on_realtime_changed
             )
 
         except Exception as error:
             print(f"Realtime connection failed: {error}")
             await self.stop_realtime()
+
+    async def stop_realtime(self):
+        from services.supabase.supabase_client import set_token_refresh_callback
+
+        set_token_refresh_callback(None)
+
+        realtime, self.realtime = self.realtime, None
+
+        if realtime is None:
+            return
+
+        try:
+            await realtime.disconnect()
+        except Exception as error:
+            print(f"Realtime disconnect failed: {error}")
 
     def schedule_token_update(self, realtime, access_token):
         if self.realtime is realtime:
@@ -69,30 +79,14 @@ class WindowRealtime:
 
         try:
             await realtime.update_token(access_token)
-            print("[REALTIME] Token update completed")
-
         except Exception as error:
             print(f"Realtime token update failed: {error}")
 
-    async def stop_realtime(self):
-        from services.supabase.supabase_client import set_token_refresh_callback
-
-        set_token_refresh_callback(None)
-
-        realtime = self.realtime
-        self.realtime = None
-
-        if realtime is not None:
-            try:
-                await realtime.disconnect()
-            except Exception as error:
-                print(f"Realtime disconnect failed: {error}")
-
     def on_user_status_changed(self, payload):
-        if self.current_user is None or self.current_profile is None:
+        if not self.current_user or not self.current_profile:
             return
 
-        record = payload.get("data", {}).get("record", {})
+        record = payload["data"]["record"]
         role = record.get("role")
 
         if record.get("is_blocked") is True:
@@ -100,3 +94,27 @@ class WindowRealtime:
         elif role and role != self.current_profile["role"]:
             self.current_profile["role"] = role
             self.show_main_ui()
+
+    def on_roles_changed(self, payload):
+        if self.page_manager is None:
+            return
+
+        from ui.views.users_view import UsersView
+
+        for page in self.page_manager.pages.values():
+            if isinstance(page, UsersView):
+                asyncio.create_task(page.load_users())
+                break
+    
+    def on_realtime_changed(self, payload):
+        handlers = {
+            "profiles": self.on_user_status_changed,
+            "roles": self.on_roles_changed
+        }
+
+        table = payload["data"]["table"]
+        handler = handlers.get(table)
+
+        if handler:
+            handler(payload)
+            
