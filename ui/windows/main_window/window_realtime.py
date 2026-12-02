@@ -89,10 +89,14 @@ class WindowRealtime:
                 print(f"Realtime disconnect failed: {error}")
 
     def on_user_status_changed(self, payload):
-        record = payload.get("data", {}).get("record", {})
-
-        if self.current_user is None:
+        if self.current_user is None or self.current_profile is None:
             return
+
+        record = payload.get("data", {}).get("record", {})
+        role = record.get("role")
 
         if record.get("is_blocked") is True:
             asyncio.create_task(self.handle_blocked_user())
+        elif role and role != self.current_profile["role"]:
+            self.current_profile["role"] = role
+            self.show_main_ui()
