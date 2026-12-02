@@ -88,3 +88,12 @@ QPushButton#confirmationSubmit[action="unblock"] {
 QPushButton#confirmationSubmit[action="unblock"]:hover {
     background-color: #15803D;
 }
+
+/* Change Role */
+QPushButton#confirmationSubmit[action="change_role"] {
+    background-color: #2563EB;
+}
+
+QPushButton#confirmationSubmit[action="change_role"]:hover {
+    background-color: #1D4ED8;
+}

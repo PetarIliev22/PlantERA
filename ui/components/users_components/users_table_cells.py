@@ -44,9 +44,12 @@ def create_role_cell(user, is_self, role_requested):
     layout.addWidget(arrow)
 
     combo.activated.connect(
-        lambda index: role_requested.emit(user, combo.itemData(index))
+        lambda index: (
+            combo.setCurrentIndex(combo.findData(user["role"])),
+            role_requested.emit(user, combo.itemData(index))
+        ) if combo.itemData(index) != user["role"] else None
     )
-
+    
     return combo
 
 def create_actions_cell(user, is_self, block_requested, delete_requested):

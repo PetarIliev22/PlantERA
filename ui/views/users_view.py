@@ -1,7 +1,7 @@
 import asyncio
 from qasync import asyncSlot
 from ui.common.PySide6_Qt import *
-from ui.dialogs.confirmation_dialog import ConfirmationDialog
+from ui.dialogs.confirmation_dialog import ConfirmationDialog, UserAction
 from ui.components.users_components.users_summary import UsersSummary
 from ui.components.users_components.users_table import UsersTable
 
@@ -29,6 +29,7 @@ class UsersView(QFrame):
     def connect_signals(self):
         self.users_table.block_requested.connect(self.handle_block)
         self.users_table.delete_requested.connect(self.handle_delete)
+        self.users_table.role_requested.connect(self.handle_role)
 
     async def load_users(self):
         from services.supabase.supabase_queries import get_users
@@ -49,13 +50,26 @@ class UsersView(QFrame):
         from services.supabase.supabase_queries import manage_user
 
         blocked = not user["is_blocked"]
-        action = "Block" if blocked else "Unblock"
+        action = UserAction.BLOCK if blocked else UserAction.UNBLOCK
 
         await self.execute_action(
             action, user, manage_user,
             user["id"], user["role"], blocked
         )
 
+    @asyncSlot(dict, str)
+    async def handle_role(self, user, role):
+        from services.supabase.supabase_queries import manage_user
+
+        if role == user["role"]:
+            return
+
+        await self.execute_action(
+            UserAction.CHANGE_ROLE, user, manage_user,
+            user["id"], role, user["is_blocked"],
+            new_role=role
+        )
+    
     @asyncSlot(dict)
     async def handle_delete(self, user):
         from services.supabase.supabase_queries import delete_user
@@ -64,25 +78,25 @@ class UsersView(QFrame):
             "Delete", user, delete_user, user["id"]
         )
 
-    async def execute_action(self, action, user, operation, *args):
+    async def execute_action(self, action, user, operation, *args, new_role=None):
         if not self.users_table.isEnabled():
             return
 
         self.users_table.setEnabled(False)
 
         try:
-            if await self.confirm_action(action, user):
+            if await self.confirm_action(action, user, new_role):
                 await operation(*args)
                 await self.load_users()
 
         except Exception as error:
-            QMessageBox.warning(self, action, str(error))
+            QMessageBox.warning(self, action.value, str(error))
 
         finally:
             self.users_table.setEnabled(True)
 
-    async def confirm_action(self, action, user):
-        dialog = ConfirmationDialog(action, user, self)
+    async def confirm_action(self, action, user, new_role=None):
+        dialog = ConfirmationDialog(action, user, self, new_role=new_role)
         future = asyncio.get_running_loop().create_future()
 
         def on_finished(result):

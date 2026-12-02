@@ -1,24 +1,39 @@
+from enum import Enum
+
+from rich_click import confirm
 from ui.common.PySide6_Qt import *
 from utils.svg_icons import svg_icon
 from utils.overlay import show_overlay, remove_overlay
 
+from enum import Enum
+
+class UserAction(Enum):
+    BLOCK = "Block User"
+    UNBLOCK = "Unblock User"
+    DELETE = "Delete User"
+    CHANGE_ROLE = "Change Role"
+    
 ACTIONS = {
-    "Block": (
+    UserAction.BLOCK: (
         "lock.svg", "#D97706",
         "This user will no longer be able to access PlantERA after signing out."
     ),
-    "Unblock": (
+    UserAction.UNBLOCK: (
         "unlock.svg", "#16A34A",
         "This user will regain access to PlantERA."
     ),
-    "Delete": (
+    UserAction.DELETE: (
         "trash.svg", "#DC2626",
         "This user will be permanently deleted. This action cannot be undone."
+    ),
+    UserAction.CHANGE_ROLE: (
+        "user.svg", "#2563EB",
+        "This user's role will be changed from: <br><b>{old_role}</b> to <b>{new_role}</b>"
     )
 }
 
 class ConfirmationDialog(QDialog):
-    def __init__(self, action, user, parent=None):
+    def __init__(self, action, user, parent=None, new_role=None):
         super().__init__(parent)
         self.overlay = None
 
@@ -27,11 +42,16 @@ class ConfirmationDialog(QDialog):
         self.setModal(True)
         self.setFixedWidth(420)
 
-        self.create_ui(action, user)
+        self.create_ui(action, user, new_role)
 
-    def create_ui(self, action, user):
+    def create_ui(self, action, user, new_role=None):
         icon_name, color, message = ACTIONS[action]
 
+        message = message.format(
+            old_role=user["role"].capitalize(),
+            new_role=(new_role or "").capitalize()
+        )
+                
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
@@ -48,7 +68,7 @@ class ConfirmationDialog(QDialog):
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         icon.setPixmap(svg_icon(icon_name, color, 30).pixmap(30, 30))
 
-        title = QLabel(f"{action} User")
+        title = QLabel(action.value)
         title.setObjectName("confirmationTitle")
 
         description = QLabel(message)
@@ -97,9 +117,9 @@ class ConfirmationDialog(QDialog):
         cancel.setObjectName("confirmationCancel")
         cancel.clicked.connect(self.reject)
 
-        confirm = QPushButton(f"{action} User")
+        confirm = QPushButton(action.value)
         confirm.setObjectName("confirmationSubmit")
-        confirm.setProperty("action", action.lower())
+        confirm.setProperty("action", action.name.lower())
         confirm.clicked.connect(self.accept)
 
         for button in (cancel, confirm):
