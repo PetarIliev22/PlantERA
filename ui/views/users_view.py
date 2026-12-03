@@ -9,6 +9,7 @@ class UsersView(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.dialog = None
+        self.load_lock = asyncio.Lock()
         
         self.setObjectName("usersView")
         self.create_ui()
@@ -35,17 +36,18 @@ class UsersView(QFrame):
     async def load_users(self):
         from services.supabase.supabase_queries import get_users
 
-        try:
-            data = await get_users()
-            users = data["users"]
+        async with self.load_lock:
+            try:
+                data = await get_users()
+                users = data["users"]
 
-            self.users_summary.update_summary(users)
-            self.users_table.set_users(users, data["roles"])
+                self.users_summary.update_summary(users)
+                self.users_table.set_users(users, data["roles"])
 
-        except Exception as error:
-            QMessageBox.warning(
-                self, "Users", f"Failed to load users:\n{error}"
-            )
+            except Exception as error:
+                QMessageBox.warning(
+                    self, "Users", f"Failed to load users:\n{error}"
+                )
 
     @asyncSlot(dict)
     async def handle_block(self, user):
