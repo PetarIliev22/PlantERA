@@ -14,6 +14,7 @@ class HomeView(QFrame):
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(24)
 
-        layout.addWidget(HomeBanner(self))
+        self.banner = HomeBanner(self)
+        layout.addWidget(self.banner)
         layout.addLayout(HomeCards())
         layout.addStretch()

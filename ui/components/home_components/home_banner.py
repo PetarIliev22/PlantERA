@@ -67,7 +67,7 @@ class HomeBanner(QFrame):
 
         for key, item in banner_config["information"].items():
             information.addLayout(
-                self.create_info_item(item["icon"], item["label"], values[key])
+                self.create_info_item(key, item["icon"], item["label"], values[key])
             )
 
         layout.addWidget(self.create_avatar(profile), 0, Qt.AlignmentFlag.AlignVCenter)
@@ -75,7 +75,7 @@ class HomeBanner(QFrame):
         layout.addWidget(separator)
         layout.addWidget(information_container, 0, Qt.AlignmentFlag.AlignVCenter)
 
-    def create_info_item(self, icon_name, label, value):
+    def create_info_item(self, key, icon_name, label, value):
         layout = QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(10)
@@ -93,6 +93,10 @@ class HomeBanner(QFrame):
             widget = QLabel(text)
             widget.setObjectName(name)
             widget.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+            
+            if key == "role" and name == "homeBannerInfoValue":
+                self.role = widget
+                
             text_layout.addWidget(widget)
 
         layout.addWidget(icon)

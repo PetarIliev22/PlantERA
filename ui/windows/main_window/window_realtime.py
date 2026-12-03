@@ -96,6 +96,12 @@ class WindowRealtime:
             self.current_profile["role"] = role
             self.page_manager.set_role(role)
             self.sidebar.set_role(role)
+            self.sidebar.profile.role.setText(role.upper())
+            
+            home = self.page_manager.pages.get("home")
+
+            if home is not None:
+                home.banner.role.setText(role.capitalize())
 
     def on_roles_changed(self):
         if self.page_manager is None:

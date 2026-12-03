@@ -20,6 +20,7 @@ class DeviceConnection(QFrame):
         super().__init__(parent)
         self.state = ConnectionState.DISCONNECTED
         self.connected_port = None
+        self.boot_dialog = None
         
         self.setObjectName("connectionCard")
         self.setFixedHeight(140)
