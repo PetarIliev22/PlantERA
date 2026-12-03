@@ -1,5 +1,5 @@
 from ui.common.PySide6_Qt import *
-
+from utils.svg_icons import svg_icon
 
 class Toolbar(QFrame):
     def __init__(self, parent):
@@ -14,13 +14,39 @@ class Toolbar(QFrame):
 
     def create_ui(self):
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(32, 0, 12, 0)
-        layout.setSpacing(0)
+        layout.setContentsMargins(26, 12, 24, 12)
+        layout.setSpacing(18)
+        
+        self.icon = QLabel()
+        self.icon.setFixedSize(58, 58)
+        self.icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        
+        content = QVBoxLayout()
+        content.setContentsMargins(0, 0, 0, 0)
+        content.setSpacing(5)
+        content.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+
+        self.title = QLabel()
+        self.title.setObjectName("toolbarTitle")
+
+        self.subtitle = QLabel()
+        self.subtitle.setObjectName("toolbarSubtitle")
+
+        content.addWidget(self.title)
+        content.addWidget(self.subtitle)
+
+        layout.addWidget(self.icon)
+        layout.addLayout(content)
         layout.addStretch()
 
         self.bottom_line = QFrame(self)
         self.bottom_line.setObjectName("toolbarBottomLine")
         self.bottom_line.setFixedHeight(2)
+
+    def set_page(self, page):
+        self.title.setText(page["title"])
+        self.subtitle.setText(page["subtitle"])
+        self.icon.setPixmap(svg_icon(page["icon"], "#1687F8", 50).pixmap(50, 50))
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:

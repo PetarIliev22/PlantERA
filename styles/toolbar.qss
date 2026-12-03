@@ -54,3 +54,15 @@ QPushButton#closeButton:hover {
 QPushButton#closeButton:pressed {
     background-color: #FBCDD6;
 }
+
+QLabel#toolbarTitle {
+    font-size: 28px;
+    font-weight: 600;
+    color: #0F172A;
+}
+
+QLabel#toolbarSubtitle {
+    font-size: 14px;
+    font-weight: 400;
+    color: #64748B;
+}

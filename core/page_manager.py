@@ -49,12 +49,13 @@ class PageManager(QStackedWidget):
         self.addWidget(page)
 
         return page
-
+    
     def change_page(self, name):
         page = self.get_or_create_page(name)
 
         if page is not None:
             self.setCurrentWidget(page)
+            self.window().toolbar.set_page(self.page_configs[name])
             
             QTimer.singleShot(
                 0,

@@ -3,48 +3,64 @@
     {
       "name": "home",
       "text": "Home",
+      "title": "Home",
+      "subtitle": "Overview of your PlantERA workspace",
       "icon": "house.svg",
       "view": "home_view.HomeView"
     },
     {
       "name": "provision",
       "text": "Provision Device",
+      "title": "Provision Device",
+      "subtitle": "Connect and configure PlantERA devices",
       "icon": "microchip.svg",
       "view": "provision_view.ProvisionView"
     },
     {
       "name": "firmware",
       "text": "Firmware",
+      "title": "Firmware",
+      "subtitle": "Manage device firmware and updates",
       "icon": "download.svg",
       "view": "firmware_view.FirmwareView"
     },
-     {
+    {
       "name": "users",
       "text": "Users",
+      "title": "Users",
+      "subtitle": "Manage user accounts and access",
       "icon": "user.svg",
       "view": "users_view.UsersView"
     },
     {
       "name": "permissions",
       "text": "Roles & Permissions",
+      "title": "Roles & Permissions",
+      "subtitle": "Manage user roles and permissions",
       "icon": "user-shield.svg",
       "view": "permissions_view.PermissionsView"
     },
     {
       "name": "security",
       "text": "Device Security",
+      "title": "Device Security",
+      "subtitle": "Manage device security and encryption keys",
       "icon": "lock.svg",
       "view": "keys_view.KeysView"
     },
     {
       "name": "settings",
       "text": "Settings",
+      "title": "Settings",
+      "subtitle": "Manage your profile and application preferences",
       "icon": "gear.svg",
       "view": "settings_view.SettingsView"
     },
     {
       "name": "about",
       "text": "About",
+      "title": "About PlantERA",
+      "subtitle": "Application information and version details",
       "icon": "circle-info.svg",
       "view": "about_view.AboutView"
     }
