@@ -11,15 +11,21 @@ class PageManager(QStackedWidget):
         super().__init__(parent)
 
         self.setObjectName("mainPages")
+
         self.pages = {}
+        self.set_role(role)
+    
+    def set_role(self, role: str):
+        self.page_configs = {item["name"]: item for item in sidebarItems if role in item["roles"]}
         
-        self.page_configs = {
-            item["name"]: item
-            for item in sidebarItems
-            if role in item["roles"]
-        }
+        for name, page in self.pages.items():
+            page.setEnabled(name in self.page_configs)
+
+        self.setVisible(bool(self.page_configs))
+
+        current = self.currentWidget()
         
-        if self.page_configs:
+        if self.page_configs and (current is None or not current.isEnabled()):
             self.change_page(next(iter(self.page_configs)))
 
     def get_or_create_page(self, name):

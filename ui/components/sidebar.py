@@ -12,17 +12,14 @@ class Sidebar(QFrame):
 
     def __init__(self, parent, role: str):
         super().__init__(parent)
-        
-        self.pages = [
-            item for item in sidebar
-            if role in item["roles"]
-        ]
-        
-        self.active_name = self.pages[0]["name"] if self.pages else None
+
+        self.pages = sidebar
+        self.active_name = None
 
         self.setObjectName("sidebar")
         self.setFixedWidth(260)
         self.create_ui()
+        self.set_role(role)
 
     def create_ui(self):
         layout = QVBoxLayout(self)
@@ -134,10 +131,9 @@ class Sidebar(QFrame):
         button.update()
 
     def set_active(self, name):
-        if name not in self.buttons:
-            return
+        button = self.buttons.get(name)
 
-        if name == self.active_name:
+        if not button or not button.isEnabled() or name == self.active_name:
             return
 
         if self.active_name in self.buttons:
@@ -145,11 +141,26 @@ class Sidebar(QFrame):
 
         self.active_name = name
         self.update_button(name, True)
-
-        self.indicator.move(
-            0,
-            self.buttons[name].mapTo(self, QPoint(0, 0)).y()
-        )
-
+        self.indicator.move(0, button.mapTo(self, QPoint(0, 0)).y())
         self.page_changed.emit(name)
         
+    def set_role(self, role):
+        allowed = [item["name"] for item in self.pages if role in item["roles"]]
+
+        for name, button in self.buttons.items():
+            button.setVisible(name in allowed)
+            button.setEnabled(name in allowed)
+
+        self.indicator.setVisible(bool(allowed))
+        self.layout().activate()
+
+        if self.active_name not in allowed:
+            self.active_name = allowed[0] if allowed else None
+
+        for name in self.buttons:
+            self.update_button(name, name == self.active_name)
+
+        if self.active_name:
+            self.indicator.move(
+                0, self.buttons[self.active_name].mapTo(self, QPoint(0, 0)).y()
+            )

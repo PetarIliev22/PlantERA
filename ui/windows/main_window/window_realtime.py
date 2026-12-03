@@ -91,11 +91,13 @@ class WindowRealtime:
 
         if record.get("is_blocked") is True:
             asyncio.create_task(self.handle_blocked_user())
+            
         elif role and role != self.current_profile["role"]:
             self.current_profile["role"] = role
-            self.show_main_ui()
+            self.page_manager.set_role(role)
+            self.sidebar.set_role(role)
 
-    def on_roles_changed(self, payload):
+    def on_roles_changed(self):
         if self.page_manager is None:
             return
 

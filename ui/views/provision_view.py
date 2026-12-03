@@ -95,7 +95,6 @@ class ProvisionView(QFrame):
 
         return content
 
-   
     def connect_signals(self):
         self.device_connection.connected.connect(
             self.device_connected
@@ -135,7 +134,6 @@ class ProvisionView(QFrame):
             "INFO",
             chip=info["chip"]
         )
-
 
     def device_disconnected(self):
         self.device_info.clear()
