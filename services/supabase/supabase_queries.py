@@ -38,16 +38,19 @@ def _fetch_user_profile(user_id):
     return _decode_avatar(profile)
 
 # Role permissions
-def _fetch_role_permissions(role):
-    return (
+def _fetch_role_permissions(role=None):
+    query = (
         get_supabase_client()
         .table("roles")
-        .select("permissions, full_access")
-        .eq("name", role)
-        .single()
-        .execute()
-        .data
+        .select("name, permissions, full_access")
     )
+
+    if role is not None:
+        data = query.eq("name", role).single().execute().data
+        data.pop("name")
+        return data
+
+    return query.order("name").execute().data
 
 # User avatar
 def _update_user_avatar(user_id, image_data):
@@ -90,7 +93,7 @@ async def get_device_models():
 async def get_user_profile(user_id):
     return await asyncio.to_thread(_fetch_user_profile, user_id)
 
-async def get_role_permissions(role):
+async def get_role_permissions(role=None):
     return await asyncio.to_thread(_fetch_role_permissions, role)
 
 async def update_user_avatar(user_id, image_data):

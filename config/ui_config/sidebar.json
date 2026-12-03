@@ -34,7 +34,7 @@
     },
     {
       "name": "permissions",
-      "text": "Roles & Permissions",
+      "text": "Permissions (BETA)",
       "title": "Roles & Permissions",
       "subtitle": "Manage user roles and permissions",
       "icon": "user-shield.svg",

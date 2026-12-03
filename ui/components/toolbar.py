@@ -16,11 +16,7 @@ class Toolbar(QFrame):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(26, 12, 24, 12)
         layout.setSpacing(18)
-        
-        self.icon = QLabel()
-        self.icon.setFixedSize(58, 58)
-        self.icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        
+    
         content = QVBoxLayout()
         content.setContentsMargins(0, 0, 0, 0)
         content.setSpacing(5)
@@ -35,7 +31,6 @@ class Toolbar(QFrame):
         content.addWidget(self.title)
         content.addWidget(self.subtitle)
 
-        layout.addWidget(self.icon)
         layout.addLayout(content)
         layout.addStretch()
 
@@ -46,7 +41,6 @@ class Toolbar(QFrame):
     def set_page(self, page):
         self.title.setText(page["title"])
         self.subtitle.setText(page["subtitle"])
-        self.icon.setPixmap(svg_icon(page["icon"], "#1687F8", 50).pixmap(50, 50))
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:

@@ -1,0 +1,189 @@
+QFrame#permissionsView {
+    background-color: transparent;
+}
+
+/* Roles List */
+QFrame#rolesList {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+}
+
+QLabel#rolesListTitle {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1687F8;
+}
+
+QLabel#rolesListSubtitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: #64748B;
+}
+
+QFrame#rolesListDivider {
+    background-color: #E2E8F0;
+    border: none;
+}
+
+QPushButton#addRoleButton {
+    background-color: #1687F8;
+    border-radius: 15px;
+    padding: 0;
+}
+
+QPushButton#addRoleButton:hover {
+    background-color: #105396;
+}
+
+QPushButton#addRoleButton:pressed {
+    background-color: #0A3A7A;
+}
+
+QListWidget#rolesListWidget {
+    background-color: #F8FAFC;
+    border: 1px solid #eef1f5;
+    border-radius: 10px;
+    padding: 8px;
+    outline: none;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+QListWidget#rolesListWidget::item {
+    min-height: 48px;
+    padding: 0 16px;
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #64748B;
+    font-weight: 600;
+}
+
+QListWidget#rolesListWidget::item:hover {
+    background-color: #E7EFFC;
+    color: #64748B;
+}
+
+QListWidget#rolesListWidget::item:selected,
+QListWidget#rolesListWidget::item:selected:hover {
+    background-color: #2563EB;
+    color: #FFFFFF;
+}
+
+/* Permissions Panel */
+QFrame#permissionsPanel {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+}
+
+QLabel#permissionsPanelTitle {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1687F8;
+}
+
+QLabel#permissionsPanelSubtitle {
+    font-size: 12px;
+    font-weight: 400;
+    color: #64748B;
+}
+
+QFrame#permissionsPanelDivider {
+    background-color: #E2E8F0;
+    border: none;
+}
+
+QFrame#permissionsContainer {
+    background-color: transparent;
+    border: none;
+}
+
+QFrame#permissionRow {
+    background-color: #F8FAFC;
+    border: 1px solid #EEF1F5;
+    border-radius: 6px;
+}
+
+QFrame#permissionRow:hover {
+    background-color: #F1F5F9;
+}
+
+QLabel#permissionLabel {
+    background-color: transparent;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Edit and Cancel Buttons */
+
+QPushButton#editRoleButton,
+QPushButton#cancelPermissionsButton {
+    background-color: #FFFFFF;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+}
+
+QPushButton#editRoleButton:hover,
+QPushButton#cancelPermissionsButton:hover {
+    background-color: #F1F5F9;
+    border-color: #CBD5E1;
+}
+
+QPushButton#editRoleButton:pressed,
+QPushButton#cancelPermissionsButton:pressed {
+    background-color: #E2E8F0;
+}
+
+/* Delete Button */
+
+QPushButton#deleteRoleButton {
+    background-color: #FEF2F2;
+    color: #DC2626;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 600;
+}
+
+QPushButton#deleteRoleButton:hover {
+    background-color: #FEE2E2;
+}
+
+QPushButton#deleteRoleButton:pressed {
+    background-color: #FECACA;
+}
+
+/* Save Button */
+
+QPushButton#savePermissionsButton {
+    background-color: #1687F8;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+}
+
+QPushButton#savePermissionsButton:hover {
+    background-color: #105396;
+}
+
+QPushButton#savePermissionsButton:pressed {
+    background-color: #0A3A7A;
+}
+
+/* Disabled Buttons */
+
+QPushButton#savePermissionsButton:disabled,
+QPushButton#deleteRoleButton:disabled,
+QPushButton#editRoleButton:disabled,
+QPushButton#cancelPermissionsButton:disabled {
+    background-color: #F1F5F9;
+    color: #94A3B8;
+    border: 1px solid #E2E8F0;
+}
