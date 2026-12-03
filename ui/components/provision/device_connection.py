@@ -181,7 +181,7 @@ class DeviceConnection(QFrame):
         self.log_requested.emit("connecting", "INFO", {"port": port})
 
         self.boot_dialog = BootDialog(
-            self.window(),
+            self,
             port,
             lambda info: self.device_connected(port, info),
             on_log=self.log_requested.emit
@@ -193,6 +193,13 @@ class DeviceConnection(QFrame):
                 else ConnectionState.DISCONNECTED
             )
         )
+
+        self.boot_dialog.destroyed.connect(
+            lambda: setattr(self, "boot_dialog", None)
+        )
+
+        self.boot_dialog.finished.connect(self.boot_dialog.deleteLater)
+        self.boot_dialog.open()
 
     def disconnect_device(self):
         self.connected_port = None
@@ -228,3 +235,9 @@ class DeviceConnection(QFrame):
 
             widget.style().unpolish(widget)
             widget.style().polish(widget)
+            
+    def hideEvent(self, event):
+        super().hideEvent(event)
+
+        if self.boot_dialog is not None:
+            self.boot_dialog.reject()

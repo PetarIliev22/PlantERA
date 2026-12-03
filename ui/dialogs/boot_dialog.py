@@ -2,7 +2,7 @@ from enum import Enum
 from ui.common.PySide6_Qt import *
 from utils.paths import resource_path
 from config.config_loader import load_config
-from utils.overlay import show_overlay
+from utils.overlay import show_overlay, remove_overlay
 
 texts = load_config("boot_dialog.json")
 
@@ -11,12 +11,22 @@ class BootState(Enum):
     SUCCESS = "success"
     FAILED = "failed"
 
-class BootDialog(QFrame):
+class BootDialog(QDialog):
     cancelling = Signal(bool)
+
     def __init__(self, parent, port, on_connected, on_log=None):
         super().__init__(parent)
 
         from services.device.device_service import DeviceService
+
+        self.overlay = None
+
+        self.setWindowFlags(
+            Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setModal(True)
+        self.setFixedSize(460, 450)
 
         self.on_log = on_log
         self.port = port
@@ -34,15 +44,15 @@ class BootDialog(QFrame):
 
         self.create_ui()
         self.set_state(BootState.WAITING)
-
-        show_overlay(parent, self)
-
         self.service.start(self.port)
-        
+
     def create_ui(self):
         self.card = QFrame(self)
         self.card.setObjectName("bootCard")
-        self.card.setFixedSize(460, 450)
+
+        main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.addWidget(self.card)
 
         layout = QVBoxLayout(self.card)
         layout.setContentsMargins(30, 28, 30, 28)
@@ -53,13 +63,14 @@ class BootDialog(QFrame):
         self.boot_image.setObjectName("bootImage")
         self.boot_image.setFixedSize(320, 150)
         self.boot_image.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        
+
         self.title_label = QLabel()
         self.title_label.setObjectName("bootTitle")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.description = QLabel()
         self.description.setObjectName("bootDescription")
+        self.description.setWordWrap(True)
         self.description.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.status_label = QLabel()
@@ -71,13 +82,15 @@ class BootDialog(QFrame):
         self.button.setFixedSize(110, 36)
 
         layout.addSpacing(18)
-        
-        layout.addWidget(self.boot_image, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        layout.addWidget(
+            self.boot_image,
+            alignment=Qt.AlignmentFlag.AlignHCenter
+        )
         layout.addSpacing(16)
 
         layout.addWidget(self.title_label)
         layout.addSpacing(10)
-        
 
         layout.addWidget(self.description)
         layout.addSpacing(20)
@@ -91,11 +104,12 @@ class BootDialog(QFrame):
         )
 
     def set_state(self, state):
+        self.state = state
+
         data = texts[state.value]
         image_path = resource_path(*data["image"].split("/"))
-        
-        pixmap = QPixmap(str(image_path))
 
+        pixmap = QPixmap(str(image_path))
         dpr = self.boot_image.devicePixelRatioF()
 
         scaled = pixmap.scaled(
@@ -111,61 +125,67 @@ class BootDialog(QFrame):
         self.title_label.setText(data["title"])
         self.description.setText(data["description"])
         self.status_label.setText(data["status"])
-        
         self.status_label.setProperty("state", state.value)
 
         self.button.setText(data.get("button", "Cancel"))
 
         actions = {
-            BootState.WAITING: self.cancel,
-            BootState.SUCCESS: self.deleteLater,
+            BootState.WAITING: self.reject,
+            BootState.SUCCESS: self.accept,
             BootState.FAILED: self.try_again,
         }
 
         self.set_button_action(actions[state])
+
         self.status_label.style().unpolish(self.status_label)
         self.status_label.style().polish(self.status_label)
 
     def device_detected(self, info):
         if self.cancelled:
             return
-        
+
         self.set_state(BootState.SUCCESS)
         self.on_connected(info)
 
     def connection_failed(self):
         if self.cancelled:
             return
-        
+
         self.set_state(BootState.FAILED)
-        
+
         if self.on_log:
             self.on_log("connection_failed", "ERROR", {"port": self.port})
 
     def try_again(self):
         if not self.service.start(self.port):
             return
-        
+
         self.set_state(BootState.WAITING)
-        
+
         if self.on_log:
             self.on_log("retry_connection", "INFO", {"port": self.port})
+
+    def reject(self):
+        if self.state is BootState.SUCCESS:
+            self.accept()
+        else:
+            self.cancel()
 
     def cancel(self):
         if self.cancelled:
             return
-        
+
         self.cancelled = True
         self.button.setEnabled(False)
-        
+
         self.cancelling.emit(True)
-        self.hide()                            
-        
+        self.hide()
+
         self.service.stop()
-        
+
         if self.on_log:
-            self.on_log("connection_cancelling","WARNING",{"port": self.port})
-        
+            self.on_log("connection_cancelling", "WARNING", {"port": self.port})
+
         if self.service.is_running:
             self.cancel_timer.start()
         else:
@@ -177,12 +197,12 @@ class BootDialog(QFrame):
 
         self.cancel_timer.stop()
         self.cancelling.emit(False)
-        
+
         if self.on_log:
             self.on_log("connection_cancelled", "WARNING", {"port": self.port})
-            
-        self.deleteLater()
-    
+
+        super().reject()
+
     def set_button_action(self, action):
         if self.button_action is not None:
             self.button.clicked.disconnect(self.button_action)
@@ -190,10 +210,16 @@ class BootDialog(QFrame):
         self.button.clicked.connect(action)
         self.button_action = action
 
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
+    def showEvent(self, event):
+        super().showEvent(event)
 
-        self.card.move(
-            (self.width() - self.card.width()) // 2,
-            (self.height() - self.card.height()) // 2
-        )
+        if self.overlay is None and self.parentWidget():
+            self.overlay = show_overlay(self.parentWidget().window())
+
+        self.raise_()
+
+    def hideEvent(self, event):
+        remove_overlay(self.overlay)
+        self.overlay = None
+
+        super().hideEvent(event)

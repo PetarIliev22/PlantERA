@@ -8,7 +8,8 @@ from ui.components.users_components.users_table import UsersTable
 class UsersView(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
-
+        self.dialog = None
+        
         self.setObjectName("usersView")
         self.create_ui()
         self.connect_signals()
@@ -97,7 +98,7 @@ class UsersView(QFrame):
             self.users_table.setEnabled(True)
 
     async def confirm_action(self, action, user, new_role=None):
-        dialog = ConfirmationDialog(action, user, self, new_role=new_role)
+        dialog = self.dialog = ConfirmationDialog(action, user, self, new_role=new_role)
         future = asyncio.get_running_loop().create_future()
 
         def on_finished(result):
@@ -112,5 +113,12 @@ class UsersView(QFrame):
             return result == QDialog.DialogCode.Accepted
 
         finally:
+            self.dialog = None
             dialog.hide()
             dialog.deleteLater()
+            
+    def hideEvent(self, event):
+        super().hideEvent(event)
+
+        if self.dialog is not None:
+            self.dialog.reject()
