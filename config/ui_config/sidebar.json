@@ -4,50 +4,49 @@
       "name": "home",
       "text": "Home",
       "icon": "house.svg",
-      "view": "home_view.HomeView",
-      "roles": ["administrator", "operator", "user"]
+      "view": "home_view.HomeView"
     },
     {
       "name": "provision",
       "text": "Provision Device",
       "icon": "microchip.svg",
-      "view": "provision_view.ProvisionView",
-      "roles": ["administrator", "operator"]
+      "view": "provision_view.ProvisionView"
     },
     {
       "name": "firmware",
       "text": "Firmware",
       "icon": "download.svg",
-      "view": "firmware_view.FirmwareView",
-      "roles": ["administrator", "operator"]
+      "view": "firmware_view.FirmwareView"
     },
      {
       "name": "users",
       "text": "Users",
       "icon": "user.svg",
-      "view": "users_view.UsersView",
-      "roles": ["administrator"]
+      "view": "users_view.UsersView"
+    },
+    {
+      "name": "permissions",
+      "text": "Roles & Permissions",
+      "icon": "user-shield.svg",
+      "view": "permissions_view.PermissionsView"
     },
     {
       "name": "security",
       "text": "Device Security",
       "icon": "lock.svg",
-      "view": "keys_view.KeysView",
-      "roles": ["administrator"]
+      "view": "keys_view.KeysView"
     },
     {
       "name": "settings",
       "text": "Settings",
       "icon": "gear.svg",
-      "view": "settings_view.SettingsView",
-      "roles": ["administrator", "operator", "user"]
+      "view": "settings_view.SettingsView"
     },
     {
       "name": "about",
       "text": "About",
       "icon": "circle-info.svg",
-      "view": "about_view.AboutView",
-      "roles": ["administrator", "operator", "user"]
+      "view": "about_view.AboutView"
     }
   ]
 }

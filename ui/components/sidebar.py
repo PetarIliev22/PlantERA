@@ -10,7 +10,7 @@ sidebar = load_config("sidebar.json")["sidebar"]
 class Sidebar(QFrame):
     page_changed = Signal(str)
 
-    def __init__(self, parent, role: str):
+    def __init__(self, parent, permissions, full_access=False):
         super().__init__(parent)
 
         self.pages = sidebar
@@ -19,7 +19,7 @@ class Sidebar(QFrame):
         self.setObjectName("sidebar")
         self.setFixedWidth(260)
         self.create_ui()
-        self.set_role(role)
+        self.set_permissions(permissions, full_access)
 
     def create_ui(self):
         layout = QVBoxLayout(self)
@@ -144,23 +144,24 @@ class Sidebar(QFrame):
         self.indicator.move(0, button.mapTo(self, QPoint(0, 0)).y())
         self.page_changed.emit(name)
         
-    def set_role(self, role):
-        allowed = [item["name"] for item in self.pages if role in item["roles"]]
+    def set_permissions(self, permissions, full_access=False):
+        allowed = [
+            item["name"] for item in self.pages
+            if full_access or item["name"] in permissions
+        ]
+
+        if self.active_name not in allowed:
+            self.active_name = next(iter(allowed), None)
 
         for name, button in self.buttons.items():
-            button.setVisible(name in allowed)
-            button.setEnabled(name in allowed)
+            enabled = name in allowed
+            button.setVisible(enabled)
+            button.setEnabled(enabled)
+            self.update_button(name, name == self.active_name)
 
         self.indicator.setVisible(bool(allowed))
         self.layout().activate()
 
-        if self.active_name not in allowed:
-            self.active_name = allowed[0] if allowed else None
-
-        for name in self.buttons:
-            self.update_button(name, name == self.active_name)
-
         if self.active_name:
-            self.indicator.move(
-                0, self.buttons[self.active_name].mapTo(self, QPoint(0, 0)).y()
-            )
+            button = self.buttons[self.active_name]
+            self.indicator.move(0, button.mapTo(self, QPoint(0, 0)).y())

@@ -15,7 +15,8 @@ class WindowUI:
         from core.page_manager import PageManager
 
         profile = self.current_profile
-        role = profile["role"]
+        permissions = profile["permissions"]
+        full_access = profile["full_access"]
 
         central = QWidget()
         central.setObjectName("mainContainer")
@@ -26,7 +27,7 @@ class WindowUI:
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        self.sidebar = Sidebar(self, role)
+        self.sidebar = Sidebar(self, permissions, full_access)
         self.sidebar.profile.set_profile(profile, profile.get("avatar"))
         self.sidebar.profile.logout_requested.connect(self.handle_logout)
 
@@ -41,7 +42,7 @@ class WindowUI:
         right_layout.setSpacing(0)
 
         self.toolbar = Toolbar(self)
-        self.page_manager = PageManager(right_container, role)
+        self.page_manager = PageManager(right_container, permissions, full_access)
 
         right_layout.addWidget(self.toolbar)
         right_layout.addWidget(self.page_manager, 1)

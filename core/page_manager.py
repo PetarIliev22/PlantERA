@@ -7,16 +7,16 @@ from utils.animations import fade_in_page
 sidebarItems = load_config("sidebar.json")["sidebar"]
 
 class PageManager(QStackedWidget):
-    def __init__(self, parent, role: str):
+    def __init__(self, parent, permissions, full_access=False):
         super().__init__(parent)
 
         self.setObjectName("mainPages")
 
         self.pages = {}
-        self.set_role(role)
+        self.set_role(permissions, full_access)
     
-    def set_role(self, role: str):
-        self.page_configs = {item["name"]: item for item in sidebarItems if role in item["roles"]}
+    def set_role(self, permissions, full_access=False):
+        self.page_configs = {item["name"]: item for item in sidebarItems if full_access or item["name"] in permissions}
         
         for name, page in self.pages.items():
             page.setEnabled(name in self.page_configs)

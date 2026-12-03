@@ -82,47 +82,65 @@ class WindowRealtime:
         except Exception as error:
             print(f"Realtime token update failed: {error}")
 
-    def on_user_status_changed(self, payload):
+    async def on_user_status_changed(self, payload):
+        from services.supabase.supabase_queries import get_role_permissions
+
         if not self.current_user or not self.current_profile:
             return
 
         record = payload["data"]["record"]
         role = record.get("role")
 
-        if record.get("is_blocked") is True:
-            asyncio.create_task(self.handle_blocked_user())
-            
-        elif role and role != self.current_profile["role"]:
-            self.current_profile["role"] = role
-            self.page_manager.set_role(role)
-            self.sidebar.set_role(role)
-            self.sidebar.profile.role.setText(role.upper())
-            
-            home = self.page_manager.pages.get("home")
-
-            if home is not None:
-                home.banner.role.setText(role.capitalize())
-
-    def on_roles_changed(self):
-        if self.page_manager is None:
+        if record.get("is_blocked"):
+            await self.handle_blocked_user()
             return
 
-        from ui.views.users_view import UsersView
+        if not role or role == self.current_profile["role"]:
+            return
 
-        for page in self.page_manager.pages.values():
-            if isinstance(page, UsersView):
-                asyncio.create_task(page.load_users())
-                break
-    
+        profile = self.current_profile
+        data = await get_role_permissions(role)
+
+        if self.current_profile is not profile:
+            return
+
+        profile.update(data, role=role)
+
+        self.page_manager.set_role(**data)
+        self.sidebar.set_permissions(**data)
+        self.sidebar.profile.role.setText(role.upper())
+
+        home = self.page_manager.pages.get("home")
+
+        if home is not None:
+            home.banner.role.setText(role.capitalize())
+
+    async def on_roles_changed(self, payload):
+        if self.page_manager is None or not self.current_profile:
+            return
+
+        record = payload["data"].get("record") or {}
+
+        if record.get("name") == self.current_profile["role"]:
+            data = {key: record[key] for key in ("permissions", "full_access")}
+
+            self.current_profile.update(data)
+            self.page_manager.set_role(**data)
+            self.sidebar.set_permissions(**data)
+
+        page = self.page_manager.pages.get("users")
+
+        if page is not None and page.isEnabled():
+            await page.load_users()
+            
     def on_realtime_changed(self, payload):
         handlers = {
             "profiles": self.on_user_status_changed,
             "roles": self.on_roles_changed
         }
 
-        table = payload["data"]["table"]
-        handler = handlers.get(table)
+        handler = handlers.get(payload["data"]["table"])
 
         if handler:
-            handler(payload)
-            
+            asyncio.create_task(handler(payload))
+   

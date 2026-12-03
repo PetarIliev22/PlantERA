@@ -23,13 +23,31 @@ def _fetch_user_profile(user_id):
     response = (
         get_supabase_client()
         .table("profiles")
-        .select("first_name, last_name, role, avatar, is_blocked")
+        .select("first_name, last_name, role, avatar, is_blocked, roles(permissions, full_access)")
         .eq("id", str(user_id))
         .single()
         .execute()
     )
 
-    return _decode_avatar(response.data)
+    profile = response.data
+    role_data = profile.pop("roles") or {}
+
+    profile["permissions"] = role_data.get("permissions", [])
+    profile["full_access"] = role_data.get("full_access", False)
+
+    return _decode_avatar(profile)
+
+# Role permissions
+def _fetch_role_permissions(role):
+    return (
+        get_supabase_client()
+        .table("roles")
+        .select("permissions, full_access")
+        .eq("name", role)
+        .single()
+        .execute()
+        .data
+    )
 
 # User avatar
 def _update_user_avatar(user_id, image_data):
@@ -71,6 +89,9 @@ async def get_device_models():
 
 async def get_user_profile(user_id):
     return await asyncio.to_thread(_fetch_user_profile, user_id)
+
+async def get_role_permissions(role):
+    return await asyncio.to_thread(_fetch_role_permissions, role)
 
 async def update_user_avatar(user_id, image_data):
     return await asyncio.to_thread(_update_user_avatar, user_id, image_data)
